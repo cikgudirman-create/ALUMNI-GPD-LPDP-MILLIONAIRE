@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Edukasi Kelas 6</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:black;
+color:white;
+overflow:hidden;
+}
+
+/* CONTROL */
+
+.controlPanel{
+position:fixed;
+top:15px;
+right:20px;
+display:flex;
+gap:10px;
+z-index:9999;
+}
+
+.ctrlBtn{
+background:#222;
+padding:8px 14px;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.ctrlBtn:hover{
+background:gold;
+color:black;
+}
+
+/* HALAMAN AWAL */
+
+#awal{
+background:url("bg-awal.png") center/cover;
+position:absolute;
+inset:0;
+}
+
+.masukBtn{
+position:absolute;
+bottom:120px;
+left:46%;
+transform:translateX(-50%);
+width:290px;
+cursor:pointer;
+transition:.3s;
+}
+
+.masukBtn:hover{
+transform:translateX(-50%) scale(1.1);
+}
+
+/* INTRO */
+
+#intro{
+background:url("bg-intro.png") center/cover;
+}
+
+/* LOGO */
+
+#logo{
+width:360px;
+margin-left:-160px;
+animation:logoAppear 1.8s ease forwards,logoFloat 3s infinite,logoGlow 2s infinite alternate;
+}
+
+@keyframes logoAppear{
+0%{transform:scale(.4) translateY(100px);opacity:0}
+100%{transform:scale(1) translateY(0);opacity:1}
+}
+
+@keyframes logoFloat{
+0%{transform:translateY(0)}
+50%{transform:translateY(-10px)}
+100%{transform:translateY(0)}
+}
+
+@keyframes logoGlow{
+0%{filter:drop-shadow(0 0 10px gold)}
+100%{filter:drop-shadow(0 0 30px gold)}
+}
+
+/* BUTTON */
+
+.btn-main{width:240px;cursor:pointer;}
+.btn-info{width:160px;cursor:pointer;}
+
+.btn-main:hover,.btn-info:hover{
+transform:scale(1.08);
+}
+
+/* TEMPLATE SOAL */
+
+.questionBox{
+background:linear-gradient(180deg,#0c1c4d,#06123a);
+border:3px solid #3aa7ff;
+border-radius:40px;
+padding:20px 40px;
+text-align:center;
+font-size:26px;
+font-weight:bold;
+color:white;
+box-shadow:
+0 0 20px rgba(0,150,255,0.6),
+inset 0 0 15px rgba(0,0,0,0.8);
+}
+
+.answerGrid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:18px;
+}
+
+.answer{
+background:linear-gradient(90deg,#0a2a8a,#1f7fff);
+border:3px solid #3aa7ff;
+border-radius:40px;
+padding:14px 26px;
+font-size:20px;
+font-weight:bold;
+color:white;
+cursor:pointer;
+display:flex;
+align-items:center;
+gap:10px;
+box-shadow:0 0 15px rgba(0,120,255,0.6);
+transition:0.25s;
+}
+
+.answer:hover{
+background:linear-gradient(90deg,#ffd700,#ffb300);
+color:black;
+border-color:gold;
+transform:scale(1.05);
+}
+
+.opt{
+color:#ffd700;
+font-weight:900;
+}
+
+.ladder{
+padding:6px;
+font-weight:bold;
+color:gold;
+}
+
+.active{
+background:gold;
+color:black;
+box-shadow:0 0 20px gold;
+}
+
+.hidden{
+display:none;
+}
+
+/* RESULT */
+
+#resultScreen{
+position:absolute;
+inset:0;
+background:rgba(0,0,0,0.95);
+display:none;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+z-index:999;
+}
+
+/* INFO */
+
+.infoPanel{
+background:#0f172a;
+padding:30px;
+border-radius:20px;
+width:1000px;
+box-shadow:0 0 30px rgba(255,215,0,0.4);
+}
+
+.infoTitle{
+font-size:28px;
+font-weight:bold;
+color:gold;
+margin-bottom:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="controlPanel">
+<div class="ctrlBtn" onclick="zoomGame()">🔍 Zoom</div>
+<div class="ctrlBtn" onclick="goHome()">🏠 Home</div>
+</div>
+
+<audio id="introAudio" src="intro.mp3"></audio>
+<audio id="bgm" src="bgm.mp3" loop></audio>
+<audio id="benar" src="benar.mp3"></audio>
+<audio id="salah" src="salah.mp3"></audio>
+
+<!-- HALAMAN AWAL -->
+
+<div id="awal">
+<img src="tb-masuk.png" class="masukBtn" onclick="masukGame()">
+</div>
+
+<!-- INTRO -->
+
+<div id="intro" class="hidden absolute inset-0 flex flex-col items-center justify-center">
+
+<img src="logo.png" id="logo" class="mb-24">
+
+<div class="flex gap-20 items-center">
+<img src="tb-mulai.png" class="btn-main" onclick="startGame()">
+<img src="tb-info.png" class="btn-info" onclick="openInfo()">
+</div>
+
+</div>
+
+<!-- INFO -->
+
+<div id="info" class="hidden absolute inset-0 flex items-center justify-center bg-black/90">
+
+<div class="infoPanel">
+
+<div class="grid grid-cols-4 gap-8">
+
+<div class="text-center">
+<img src="foto-profil.png" class="w-40 mx-auto rounded-full border-4 border-yellow-400 mb-4">
+<h2 class="font-bold text-xl">Kemas Sudirman</h2>
+<p class="text-yellow-400 text-sm">Duta Teknologi Kemendikdasmen</p>
+<p class="text-sm">Guru Pejuang Digital</p>
+</div>
+
+<div>
+<div class="infoTitle">Petunjuk</div>
+<ul class="text-sm space-y-2">
+<li>• Klik jawaban yang dianggap benar</li>
+<li>• Setiap jawaban benar menaikkan level hadiah</li>
+<li>• Jika salah permainan selesai</li>
+<li>• Target hadiah Rp1.000.000.000</li>
+</ul>
+</div>
+
+<div>
+<div class="infoTitle">Tujuan</div>
+<ul class="text-sm space-y-2">
+<li>• Melatih berpikir kritis</li>
+<li>• Melatih literasi</li>
+<li>• Menguatkan logika</li>
+<li>• Mengasah pemecahan masalah</li>
+</ul>
+</div>
+
+<div>
+<div class="infoTitle">Referensi</div>
+<ul class="text-sm space-y-2">
+<li>• Kurikulum Merdeka</li>
+<li>• Buku Kelas 6 SD</li>
+<li>• Kemendikbud</li>
+<li>• Bank Soal Nasional</li>
+</ul>
+</div>
+
+</div>
+
+<div class="text-center mt-8">
+<button onclick="closeInfo()" class="bg-yellow-500 text-black px-10 py-2 rounded-full font-bold">
+Kembali
+</button>
+</div>
+
+</div>
+</div>
+
+<!-- GAME -->
+
+<div id="game" class="hidden absolute inset-0 p-6 flex gap-6"
+style="background:url('bg-permainan.png') center/cover">
+
+<div class="flex-1 flex flex-col justify-end mb-24">
+
+<div class="questionBox mb-6">
+<h2 id="question"></h2>
+</div>
+
+<div class="answerGrid">
+
+<div class="answer" onclick="answer(0)">
+<span class="opt">A:</span> <span id="a0"></span>
+</div>
+
+<div class="answer" onclick="answer(1)">
+<span class="opt">B:</span> <span id="a1"></span>
+</div>
+
+<div class="answer" onclick="answer(2)">
+<span class="opt">C:</span> <span id="a2"></span>
+</div>
+
+<div class="answer" onclick="answer(3)">
+<span class="opt">D:</span> <span id="a3"></span>
+</div>
+
+</div>
+
+</div>
+
+<div id="ladder" class="w-56 bg-black/70 rounded-xl p-4 mt-16"></div>
+
+</div>
+
+<!-- RESULT -->
+
+<div id="resultScreen">
+
+<h1 class="text-5xl text-red-500 mb-6 font-bold">
+Jawaban Salah
+</h1>
+
+<p class="text-2xl mb-2">
+Uang yang diperoleh
+</p>
+
+<div id="hasilUang" class="text-4xl text-yellow-400 mb-10 font-bold"></div>
+
+<button onclick="restartGame()"
+class="bg-green-600 hover:bg-green-700 px-10 py-3 rounded-full text-xl font-bold">
+Main Lagi
+</button>
+
+</div>
+
+<script>
+
+function masukGame(){
+document.getElementById("awal").classList.add("hidden")
+document.getElementById("intro").classList.remove("hidden")
+
+let intro=document.getElementById("introAudio")
+intro.currentTime=0
+intro.play().catch(()=>{})
+}
+
+function goHome(){
+location.reload()
+}
+
+function zoomGame(){
+if(!document.fullscreenElement){
+document.documentElement.requestFullscreen()
+}else{
+document.exitFullscreen()
+}
+}
+
+function shuffle(array){
+for(let i=array.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[array[i],array[j]]=[array[j],array[i]];
+}
+return array
+}
+
+/* =========================
+BANK SOAL BESAR (100 SOAL)
+========================= */
+
+const bankSoalBesar=[
+
+{q:"1/2 dari 60 adalah...",answers:["20","25","30","35"],correct:2},
+{q:"Jika 8 pensil berharga 16.000, harga 1 pensil...",answers:["1.000","2.000","3.000","4.000"],correct:1},
+{q:"Keliling persegi sisi 12 cm...",answers:["24","36","48","60"],correct:2},
+{q:"Volume kubus dengan rusuk 7 cm adalah...",answers:["243","343","441","512"],correct:1},
+{q:"Jika 25% dari suatu bilangan adalah 60 maka bilangannya...",answers:["200","220","240","260"],correct:2},
+{q:"Kelipatan persekutuan terkecil dari 6 dan 8 adalah...",answers:["12","16","24","48"],correct:2},
+{q:"Sebuah mobil menempuh 180 km dalam 3 jam. Kecepatannya...",answers:["40","50","60","70"],correct:2},
+{q:"Diskon 20% dari Rp150.000 adalah...",answers:["20.000","25.000","30.000","35.000"],correct:2},
+{q:"Bilangan prima antara 20 dan 30 adalah...",answers:["21","23","25","27"],correct:1},
+{q:"Rata-rata nilai 4 siswa adalah 80. Total nilai mereka...",answers:["300","310","320","330"],correct:2},
+
+{q:"Fotosintesis memerlukan...",answers:["air dan tanah","matahari dan air","angin","api"],correct:1},
+{q:"Planet terbesar di tata surya adalah...",answers:["Mars","Bumi","Jupiter","Venus"],correct:2},
+{q:"Perubahan air menjadi uap disebut...",answers:["mencair","menguap","mengembun","membeku"],correct:1},
+{q:"Gaya yang menyebabkan benda jatuh ke bumi...",answers:["magnet","listrik","gravitasi","dorong"],correct:2},
+{q:"Hewan pemakan tumbuhan disebut...",answers:["karnivora","herbivora","omnivora","insektivora"],correct:1},
+{q:"Alat pernapasan ikan adalah...",answers:["paru-paru","insang","kulit","trakea"],correct:1},
+{q:"Sumber energi terbesar bagi bumi...",answers:["bulan","matahari","angin","air"],correct:1},
+{q:"Gerhana matahari terjadi ketika...",answers:["bulan di antara bumi dan matahari","bumi di antara matahari dan bulan","matahari di tengah","bulan jauh"],correct:0},
+{q:"Energi listrik menjadi cahaya terjadi pada...",answers:["kipas","lampu","kompor","mesin"],correct:1},
+{q:"Planet merah adalah...",answers:["Mars","Jupiter","Saturnus","Venus"],correct:0},
+
+{q:"Kegiatan menyalurkan barang disebut...",answers:["produksi","distribusi","konsumsi","ekspor"],correct:1},
+{q:"Orang yang menghasilkan barang disebut...",answers:["produsen","konsumen","distributor","pembeli"],correct:0},
+{q:"Benua terbesar di dunia...",answers:["Afrika","Asia","Eropa","Amerika"],correct:1},
+{q:"Ibukota Indonesia...",answers:["Bandung","Jakarta","Medan","Surabaya"],correct:1},
+{q:"Perdagangan antar negara disebut...",answers:["lokal","internasional","daerah","tradisional"],correct:1},
+{q:"Pulau terbesar di Indonesia...",answers:["Sumatra","Kalimantan","Jawa","Sulawesi"],correct:1},
+{q:"Negara tetangga di utara Indonesia...",answers:["Australia","Malaysia","Papua Nugini","Timor Leste"],correct:1},
+{q:"Mata uang Indonesia...",answers:["Dollar","Yen","Rupiah","Ringgit"],correct:2},
+{q:"Kegiatan membeli barang disebut...",answers:["produksi","konsumsi","distribusi","impor"],correct:1},
+{q:"Gunung tertinggi dunia...",answers:["Fuji","Everest","Elbrus","Kilimanjaro"],correct:1},
+
+{q:"Ide pokok paragraf biasanya terdapat pada...",answers:["awal","tengah","akhir","semua benar"],correct:3},
+{q:"Kalimat yang menanyakan sesuatu disebut...",answers:["perintah","tanya","seru","berita"],correct:1},
+{q:"Lawan kata besar...",answers:["tinggi","kecil","luas","lebar"],correct:1},
+{q:"Cerita yang mengandung pesan moral...",answers:["dongeng","puisi","drama","novel"],correct:0},
+{q:"Tokoh utama dalam cerita...",answers:["antagonis","protagonis","figuran","tokoh tambahan"],correct:1},
+{q:"Ringkasan cerita disebut...",answers:["sinopsis","dialog","prolog","epilog"],correct:0},
+{q:"Puisi terdiri dari...",answers:["paragraf","bait","kalimat","kata"],correct:1},
+{q:"Kalimat efektif adalah...",answers:["rumit","panjang","jelas","berulang"],correct:2},
+{q:"Kata yang memiliki makna sama...",answers:["antonim","sinonim","polisemi","homonim"],correct:1},
+{q:"Cerita rakyat Sumatra Barat...",answers:["Malin Kundang","Timun Mas","Sangkuriang","Batu Menangis"],correct:0}
+
+]
+
+let bankSoal=[]
+let level=0
+
+const ladderMoney=[
+"Rp100.000","Rp200.000","Rp300.000","Rp500.000","Rp1.000.000",
+"Rp2.000.000","Rp5.000.000","Rp10.000.000","Rp25.000.000",
+"Rp50.000.000","Rp100.000.000","Rp250.000.000","Rp500.000.000",
+"Rp750.000.000","Rp1.000.000.000"
+]
+
+function startGame(){
+
+let intro=document.getElementById("introAudio")
+intro.pause()
+intro.currentTime=0
+
+/* ambil 15 soal acak */
+
+bankSoal = shuffle([...bankSoalBesar]).slice(0,15)
+
+document.getElementById("intro").classList.add("hidden")
+document.getElementById("game").classList.remove("hidden")
+
+let bgm=document.getElementById("bgm")
+bgm.currentTime=0
+bgm.play().catch(()=>{})
+
+level=0
+load()
+}
+
+function load(){
+
+let q=bankSoal[level]
+
+document.getElementById("question").innerText=q.q
+
+for(let i=0;i<4;i++){
+document.getElementById("a"+i).innerText=q.answers[i]
+}
+
+drawLadder()
+}
+
+function drawLadder(){
+
+let ladder=document.getElementById("ladder")
+ladder.innerHTML=""
+
+for(let i=ladderMoney.length-1;i>=0;i--){
+
+let d=document.createElement("div")
+d.className="ladder"+(i===level?" active":"")
+d.innerText=(i+1)+". "+ladderMoney[i]
+
+ladder.appendChild(d)
+
+}
+}
+
+function answer(i){
+
+let q=bankSoal[level]
+
+if(i===q.correct){
+
+document.getElementById("benar").play().catch(()=>{})
+level++
+
+if(level>=15){
+endGame()
+}else{
+load()
+}
+
+}else{
+
+document.getElementById("salah").play().catch(()=>{})
+endGame()
+
+}
+
+}
+
+function endGame(){
+
+document.getElementById("bgm").pause()
+
+let uang = level>0 ? ladderMoney[level-1] : "Rp0"
+
+document.getElementById("hasilUang").innerText = uang
+
+document.getElementById("resultScreen").style.display="flex"
+
+}
+
+function restartGame(){
+location.reload()
+}
+
+function openInfo(){
+document.getElementById("intro").classList.add("hidden")
+document.getElementById("info").classList.remove("hidden")
+}
+
+function closeInfo(){
+document.getElementById("info").classList.add("hidden")
+document.getElementById("intro").classList.remove("hidden")
+}
+
+</script>
+
+</body>
+</html> 
